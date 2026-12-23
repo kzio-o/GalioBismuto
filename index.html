@@ -1,0 +1,1489 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#19070d" />
+  <title>Feliz Natal e Próspero Ano Novo</title>
+  <meta name="description" content="Um cartão digital especial de Feliz Natal e Feliz Ano Novo." />
+
+  <!-- Open Graph para ficar bonito ao compartilhar no WhatsApp / redes sociais -->
+  <meta property="og:title" content="Feliz Natal e um Próspero Ano Novo!" />
+  <meta property="og:description" content="Você recebeu uma mensagem especial de Boas Festas. Toque para abrir." />
+  <meta property="og:type" content="website" />
+
+  <!-- Google Fonts: Playfair Display (serifada elegante), Great Vibes (manuscrita) e Montserrat (leitura limpa) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    :root {
+      --bg-velvet: #19070d;
+      --bg-wine: #2a0b15;
+      --bg-garnet: #3a0f1d;
+      --gold-light: #fff0da;
+      --gold: #f4cf8e;
+      --gold-deep: #c89454;
+      --rose-soft: #eab4be;
+      --crimson: #a8233c;
+      --crimson-dark: #681022;
+      --crimson-glow: rgba(188, 42, 71, 0.48);
+      --text-primary: #fbf3ee;
+      --text-muted: rgba(251, 243, 238, 0.82);
+      --border-gold: rgba(244, 207, 142, 0.3);
+      --card-surface: rgba(34, 10, 19, 0.8);
+      --shadow-deep: 0 28px 72px rgba(10, 2, 5, 0.68);
+      --ease-luxury: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      min-height: 100%;
+      min-height: 100dvh;
+      background-color: var(--bg-velvet);
+      color: var(--text-primary);
+      font-family: "Montserrat", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Fundo vermelho-vinho aveludado com luz quente de velas e nuances rosadas sutis */
+    body {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(circle at 50% 22%, rgba(244, 207, 142, 0.14) 0%, rgba(244, 207, 142, 0) 44%),
+        radial-gradient(ellipse at 20% 82%, rgba(154, 28, 54, 0.44) 0%, rgba(42, 11, 21, 0) 58%),
+        radial-gradient(ellipse at 82% 78%, rgba(196, 82, 106, 0.22) 0%, rgba(25, 7, 13, 0) 54%),
+        linear-gradient(168deg, #13050a 0%, var(--bg-velvet) 42%, var(--bg-wine) 76%, var(--bg-garnet) 100%);
+    }
+
+    /* Vinheta sutil nas bordas para clima intimista */
+    .vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      background: radial-gradient(circle at 50% 50%, transparent 50%, rgba(12, 3, 6, 0.72) 100%);
+    }
+
+    /* Canvas de neve + partículas douradas interativas (60fps) */
+    #ambient-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Botão discreto de música no canto superior direito */
+    .audio-toggle {
+      position: fixed;
+      top: max(16px, env(safe-area-inset-top));
+      right: max(16px, env(safe-area-inset-right));
+      z-index: 30;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 10px 15px;
+      border-radius: 999px;
+      border: 1px solid rgba(244, 207, 142, 0.3);
+      background: rgba(34, 10, 19, 0.68);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: var(--gold-light);
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: transform 0.3s var(--ease-luxury), border-color 0.3s ease, background 0.3s ease, box-shadow 0.3s ease;
+      box-shadow: 0 8px 24px rgba(10, 2, 5, 0.42);
+    }
+
+    .audio-toggle:hover,
+    .audio-toggle:focus-visible {
+      border-color: rgba(244, 207, 142, 0.65);
+      background: rgba(54, 15, 29, 0.86);
+      box-shadow: 0 10px 28px rgba(234, 180, 190, 0.16);
+      transform: translateY(-1px);
+      outline: none;
+    }
+
+    .audio-toggle:active {
+      transform: scale(0.97);
+    }
+
+    .audio-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2.5px;
+      height: 13px;
+      width: 14px;
+    }
+
+    .audio-bars span {
+      display: block;
+      width: 2.5px;
+      height: 4px;
+      border-radius: 2px;
+      background: var(--gold);
+      opacity: 0.55;
+      transition: height 0.25s ease, opacity 0.25s ease;
+    }
+
+    .audio-toggle[aria-pressed="true"] {
+      border-color: rgba(244, 207, 142, 0.6);
+      box-shadow: 0 0 22px rgba(244, 207, 142, 0.18);
+    }
+
+    .audio-toggle[aria-pressed="true"] .audio-bars span {
+      opacity: 1;
+      animation: soundWave 1.15s ease-in-out infinite;
+    }
+
+    .audio-toggle[aria-pressed="true"] .audio-bars span:nth-child(2) {
+      animation-delay: 0.18s;
+    }
+
+    .audio-toggle[aria-pressed="true"] .audio-bars span:nth-child(3) {
+      animation-delay: 0.36s;
+    }
+
+    @keyframes soundWave {
+      0%, 100% { height: 4px; }
+      50% { height: 13px; }
+    }
+
+    /* Palco central */
+    .stage {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: clamp(20px, 5vw, 48px) clamp(16px, 4vw, 32px);
+    }
+
+    /* ============================================================
+       FASE 1: ENVELOPE INTERATIVO COM SELO DE CERA
+       ============================================================ */
+    .envelope-scene {
+      grid-area: 1 / 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+      width: 100%;
+      max-width: 440px;
+      transition: opacity 0.7s var(--ease-luxury), transform 0.85s var(--ease-luxury), visibility 0.7s;
+    }
+
+    .envelope-scene.is-hidden {
+      opacity: 0;
+      transform: translateY(28px) scale(0.94);
+      pointer-events: none;
+      visibility: hidden;
+    }
+
+    .envelope-eyebrow {
+      font-size: 0.74rem;
+      letter-spacing: 0.32em;
+      text-transform: uppercase;
+      color: var(--gold);
+      opacity: 0.9;
+      text-align: center;
+    }
+
+    .envelope-button {
+      position: relative;
+      border: 0;
+      background: transparent;
+      padding: 0;
+      cursor: pointer;
+      width: min(86vw, 370px);
+      aspect-ratio: 1.48 / 1;
+      perspective: 1200px;
+      transform-style: preserve-3d;
+      outline: none;
+      animation: gentleFloat 5.5s ease-in-out infinite;
+    }
+
+    .envelope-button:focus-visible .envelope-body {
+      box-shadow: 0 0 0 3px rgba(244, 207, 142, 0.7), var(--shadow-deep);
+    }
+
+    .envelope-scene.is-opening .envelope-button {
+      animation: none;
+    }
+
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-9px); }
+    }
+
+    /* Halo quente atrás do envelope */
+    .envelope-aura {
+      position: absolute;
+      inset: -16%;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(212, 68, 96, 0.28) 0%, rgba(244, 207, 142, 0.14) 44%, transparent 72%);
+      filter: blur(26px);
+      z-index: 0;
+      transition: opacity 0.5s ease, transform 0.6s var(--ease-luxury);
+      animation: auraPulse 4.2s ease-in-out infinite;
+    }
+
+    @keyframes auraPulse {
+      0%, 100% { opacity: 0.75; transform: scale(0.97); }
+      50% { opacity: 1; transform: scale(1.04); }
+    }
+
+    .envelope-tilt {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.35s var(--ease-luxury);
+    }
+
+    .envelope-body {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 14px;
+      background: linear-gradient(155deg, #4b1224 0%, #340c19 55%, #240812 100%);
+      border: 1px solid rgba(244, 207, 142, 0.42);
+      box-shadow:
+        var(--shadow-deep),
+        inset 0 1px 0 rgba(255, 240, 218, 0.24),
+        inset 0 0 42px rgba(234, 180, 190, 0.08);
+      overflow: visible;
+      transform-style: preserve-3d;
+    }
+
+    /* Cartão interno espiando para fora durante a abertura */
+    .envelope-peek-card {
+      position: absolute;
+      left: 7%;
+      right: 7%;
+      bottom: 8%;
+      height: 82%;
+      border-radius: 10px;
+      background: linear-gradient(160deg, #56172b 0%, #310b17 100%);
+      border: 1px solid rgba(244, 207, 142, 0.58);
+      box-shadow: 0 12px 32px rgba(10, 2, 5, 0.5);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      z-index: 2;
+      transform: translateY(0);
+      transition: transform 0.8s var(--ease-luxury) 0.25s, opacity 0.6s ease 0.25s;
+    }
+
+    .envelope-peek-card::after {
+      content: "";
+      position: absolute;
+      inset: 7px;
+      border-radius: 6px;
+      border: 1px solid rgba(244, 207, 142, 0.25);
+      pointer-events: none;
+    }
+
+    .peek-script {
+      font-family: "Great Vibes", cursive;
+      font-size: clamp(1.45rem, 5vw, 1.9rem);
+      color: var(--gold-light);
+      text-shadow: 0 2px 16px rgba(244, 207, 142, 0.35);
+    }
+
+    .peek-line {
+      width: 56px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+
+    .envelope-scene.is-opening .envelope-peek-card {
+      transform: translateY(-48%);
+    }
+
+    /* Abas inferiores e laterais do envelope (SVG preciso e nítido) */
+    .envelope-pocket {
+      position: absolute;
+      inset: 0;
+      border-radius: 14px;
+      overflow: hidden;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .envelope-pocket svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Aba superior articulada em 3D */
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 62%;
+      z-index: 4;
+      transform-origin: top center;
+      transform: rotateX(0deg);
+      transition: transform 0.72s var(--ease-luxury), z-index 0s linear 0.28s;
+      backface-visibility: visible;
+      pointer-events: none;
+      filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.38));
+    }
+
+    .envelope-flap svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .envelope-scene.is-opening .envelope-flap {
+      transform: rotateX(176deg);
+      z-index: 1;
+    }
+
+    /* Selo de cera rubi com coração delicado em ouro champanhe */
+    .wax-seal {
+      position: absolute;
+      left: 50%;
+      top: 56%;
+      z-index: 5;
+      width: 68px;
+      height: 68px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 32% 28%, #d94662 0%, var(--crimson) 48%, var(--crimson-dark) 100%);
+      box-shadow:
+        0 10px 24px rgba(12, 2, 6, 0.6),
+        0 0 30px var(--crimson-glow),
+        inset 0 2px 5px rgba(255, 215, 222, 0.38),
+        inset 0 -4px 8px rgba(46, 4, 14, 0.72);
+      display: grid;
+      place-items: center;
+      transition: transform 0.45s var(--ease-luxury), opacity 0.4s ease, box-shadow 0.4s ease;
+    }
+
+    .wax-seal::before {
+      content: "";
+      position: absolute;
+      inset: 6px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(244, 207, 142, 0.62);
+      box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.42);
+    }
+
+    .wax-seal svg {
+      width: 24px;
+      height: 24px;
+      color: var(--gold-light);
+      filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.45));
+      transition: transform 0.5s var(--ease-luxury);
+    }
+
+    .envelope-button:hover .wax-seal {
+      transform: translate(-50%, -50%) scale(1.08);
+      box-shadow:
+        0 14px 28px rgba(12, 2, 6, 0.62),
+        0 0 38px rgba(244, 207, 142, 0.34),
+        inset 0 2px 6px rgba(255, 224, 228, 0.45),
+        inset 0 -4px 8px rgba(46, 4, 14, 0.72);
+    }
+
+    .envelope-button:hover .wax-seal svg {
+      transform: scale(1.1);
+    }
+
+    .envelope-scene.is-opening .wax-seal {
+      transform: translate(-50%, -50%) scale(1.35);
+      opacity: 0;
+    }
+
+    /* Chamada convidativa abaixo do envelope */
+    .envelope-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 22px;
+      border-radius: 999px;
+      border: 1px solid rgba(244, 207, 142, 0.28);
+      background: rgba(42, 11, 21, 0.62);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      font-size: 0.82rem;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold-light);
+      cursor: pointer;
+      transition: transform 0.3s var(--ease-luxury), border-color 0.3s ease, background 0.3s ease;
+    }
+
+    .envelope-hint:hover {
+      border-color: rgba(244, 207, 142, 0.62);
+      background: rgba(66, 17, 33, 0.82);
+      transform: translateY(-2px);
+    }
+
+    .hint-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 12px var(--gold);
+      animation: dotPulse 2s ease-in-out infinite;
+    }
+
+    @keyframes dotPulse {
+      0%, 100% { transform: scale(0.85); opacity: 0.65; }
+      50% { transform: scale(1.25); opacity: 1; }
+    }
+
+    /* ============================================================
+       FASE 2: CARTÃO REVELADO
+       ============================================================ */
+    .card-scene {
+      grid-area: 1 / 1;
+      width: 100%;
+      max-width: 600px;
+      opacity: 0;
+      transform: translateY(34px) scale(0.95);
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.9s var(--ease-luxury), transform 0.95s var(--ease-luxury), visibility 0.9s;
+    }
+
+    .card-scene.is-visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .holiday-card {
+      position: relative;
+      width: 100%;
+      border-radius: 24px;
+      padding: clamp(32px, 6vw, 56px) clamp(24px, 6vw, 52px);
+      background:
+        radial-gradient(circle at 50% 0%, rgba(234, 180, 190, 0.14) 0%, transparent 54%),
+        radial-gradient(circle at 50% 100%, rgba(168, 35, 60, 0.16) 0%, transparent 56%),
+        linear-gradient(165deg, rgba(58, 16, 30, 0.86) 0%, var(--card-surface) 54%, rgba(25, 7, 13, 0.9) 100%);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(244, 207, 142, 0.36);
+      box-shadow:
+        var(--shadow-deep),
+        0 0 64px rgba(188, 42, 71, 0.14),
+        inset 0 1px 0 rgba(255, 240, 218, 0.26);
+      text-align: center;
+      overflow: hidden;
+    }
+
+    /* Moldura interna fina em ouro champanhe */
+    .holiday-card::before {
+      content: "";
+      position: absolute;
+      inset: 12px;
+      border-radius: 16px;
+      border: 1px solid rgba(244, 207, 142, 0.2);
+      pointer-events: none;
+    }
+
+    /* Brilho sutil correndo no topo do cartão */
+    .holiday-card::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 16%;
+      right: 16%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255, 240, 218, 0.85), transparent);
+      pointer-events: none;
+    }
+
+    /* Ornamentos nos cantos */
+    .corner {
+      position: absolute;
+      width: 26px;
+      height: 26px;
+      pointer-events: none;
+      opacity: 0.7;
+    }
+
+    .corner::before,
+    .corner::after {
+      content: "";
+      position: absolute;
+      background: var(--gold);
+    }
+
+    .corner-tl { top: 20px; left: 20px; }
+    .corner-tl::before { top: 0; left: 0; width: 16px; height: 1px; }
+    .corner-tl::after { top: 0; left: 0; width: 1px; height: 16px; }
+
+    .corner-tr { top: 20px; right: 20px; }
+    .corner-tr::before { top: 0; right: 0; width: 16px; height: 1px; }
+    .corner-tr::after { top: 0; right: 0; width: 1px; height: 16px; }
+
+    .corner-bl { bottom: 20px; left: 20px; }
+    .corner-bl::before { bottom: 0; left: 0; width: 16px; height: 1px; }
+    .corner-bl::after { bottom: 0; left: 0; width: 1px; height: 16px; }
+
+    .corner-br { bottom: 20px; right: 20px; }
+    .corner-br::before { bottom: 0; right: 0; width: 16px; height: 1px; }
+    .corner-br::after { bottom: 0; right: 0; width: 1px; height: 16px; }
+
+    /* Animação escalonada dos elementos internos do cartão */
+    .reveal-item {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.8s var(--ease-luxury), transform 0.85s var(--ease-luxury);
+    }
+
+    .card-scene.is-visible .reveal-item {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .card-scene.is-visible .reveal-item:nth-child(1) { transition-delay: 0.12s; }
+    .card-scene.is-visible .reveal-item:nth-child(2) { transition-delay: 0.24s; }
+    .card-scene.is-visible .reveal-item:nth-child(3) { transition-delay: 0.36s; }
+    .card-scene.is-visible .reveal-item:nth-child(4) { transition-delay: 0.48s; }
+    .card-scene.is-visible .reveal-item:nth-child(5) { transition-delay: 0.62s; }
+    .card-scene.is-visible .reveal-item:nth-child(6) { transition-delay: 0.76s; }
+    .card-scene.is-visible .reveal-item:nth-child(7) { transition-delay: 0.9s; }
+
+    .card-content {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* Estrela emblemática no topo */
+    .star-emblem {
+      width: 52px;
+      height: 52px;
+      margin-bottom: 14px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(244, 207, 142, 0.16) 0%, transparent 72%);
+    }
+
+    .star-emblem svg {
+      width: 34px;
+      height: 34px;
+      color: var(--gold);
+      filter: drop-shadow(0 0 12px rgba(244, 207, 142, 0.55));
+      animation: starBreath 4s ease-in-out infinite;
+    }
+
+    @keyframes starBreath {
+      0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.92; }
+      50% { transform: scale(1.08) rotate(8deg); opacity: 1; }
+    }
+
+    .card-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 16px;
+    }
+
+    .card-eyebrow .dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--crimson);
+      box-shadow: 0 0 8px rgba(212, 66, 88, 0.9);
+    }
+
+    .recipient-greeting {
+      font-family: "Great Vibes", cursive;
+      font-size: clamp(1.7rem, 5.2vw, 2.25rem);
+      font-weight: 400;
+      color: var(--rose-soft);
+      margin-bottom: 6px;
+      line-height: 1.25;
+      text-shadow: 0 2px 18px rgba(234, 180, 190, 0.28);
+    }
+
+    .recipient-greeting:empty {
+      display: none;
+    }
+
+    /* Título em ouro rosado / champanhe cintilante */
+    .card-title {
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: clamp(1.85rem, 5.8vw, 2.85rem);
+      font-weight: 600;
+      line-height: 1.18;
+      letter-spacing: -0.01em;
+      margin-bottom: 22px;
+      background: linear-gradient(
+        115deg,
+        #e5b37e 0%,
+        var(--gold-light) 30%,
+        #f2c5c9 52%,
+        var(--gold) 74%,
+        #d69b63 100%
+      );
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: goldShimmer 7.5s linear infinite;
+    }
+
+    @keyframes goldShimmer {
+      0% { background-position: 0% center; }
+      100% { background-position: 220% center; }
+    }
+
+    /* Divisor ornamental com detalhe natalino sutil */
+    .ornament-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      width: min(76%, 260px);
+      margin-bottom: 24px;
+    }
+
+    .ornament-divider .line {
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(244, 207, 142, 0.55), transparent);
+    }
+
+    .ornament-divider .berry {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #e04c61, var(--crimson));
+      box-shadow: 0 0 10px rgba(224, 76, 97, 0.55);
+    }
+
+    .card-message {
+      max-width: 44ch;
+      font-size: clamp(0.95rem, 2.8vw, 1.07rem);
+      font-weight: 300;
+      line-height: 1.82;
+      color: var(--text-muted);
+      margin-bottom: 30px;
+      white-space: pre-line;
+    }
+
+    .card-signature {
+      font-family: "Great Vibes", cursive;
+      font-size: clamp(1.95rem, 5.8vw, 2.55rem);
+      font-weight: 400;
+      color: var(--gold-light);
+      line-height: 1.2;
+      margin-bottom: 30px;
+      text-shadow: 0 2px 16px rgba(244, 207, 142, 0.28);
+    }
+
+    /* Ações discretas ao final do cartão */
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: transform 0.28s var(--ease-luxury), background 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 3px;
+    }
+
+    .btn-gold {
+      border: 1px solid rgba(244, 207, 142, 0.55);
+      background: linear-gradient(135deg, rgba(168, 35, 60, 0.34), rgba(244, 207, 142, 0.16));
+      color: var(--gold-light);
+      box-shadow: 0 8px 22px rgba(10, 2, 5, 0.32);
+    }
+
+    .btn-gold:hover {
+      background: linear-gradient(135deg, rgba(188, 42, 71, 0.46), rgba(244, 207, 142, 0.26));
+      border-color: var(--gold);
+      box-shadow: 0 10px 28px rgba(234, 180, 190, 0.2);
+      transform: translateY(-2px);
+    }
+
+    .btn-ghost {
+      border: 1px solid rgba(247, 243, 232, 0.16);
+      background: rgba(255, 255, 255, 0.03);
+      color: rgba(247, 243, 232, 0.78);
+    }
+
+    .btn-ghost:hover {
+      border-color: rgba(244, 207, 142, 0.36);
+      color: var(--gold-light);
+      background: rgba(255, 255, 255, 0.06);
+      transform: translateY(-2px);
+    }
+
+    /* Ajustes específicos para telas pequenas */
+    @media (max-width: 480px) {
+      .wax-seal {
+        width: 60px;
+        height: 60px;
+      }
+
+      .wax-seal svg {
+        width: 24px;
+        height: 24px;
+      }
+
+      .holiday-card {
+        border-radius: 20px;
+      }
+
+      .holiday-card::before {
+        inset: 10px;
+        border-radius: 13px;
+      }
+
+      .audio-toggle {
+        padding: 9px 13px;
+        font-size: 0.7rem;
+      }
+    }
+
+    /* Acessibilidade: respeita preferência de movimento reduzido */
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.2s !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Camada de partículas e neve (HTML5 Canvas) -->
+  <canvas id="ambient-canvas" aria-hidden="true"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <!-- Botão discreto de música instrumental suave -->
+  <button
+    type="button"
+    id="audio-toggle"
+    class="audio-toggle"
+    aria-pressed="false"
+    aria-label="Ativar ou desativar música natalina suave"
+  >
+    <span class="audio-bars" aria-hidden="true">
+      <span></span>
+      <span></span>
+      <span></span>
+    </span>
+    <span id="audio-label">Música</span>
+  </button>
+
+  <main class="stage">
+    <!-- FASE 1: Envelope lacrado convidando à interação -->
+    <section id="envelope-scene" class="envelope-scene" aria-label="Cartão fechado">
+      <p id="envelope-eyebrow" class="envelope-eyebrow">Uma mensagem especial</p>
+
+      <button
+        type="button"
+        id="envelope-trigger"
+        class="envelope-button"
+        aria-label="Abrir cartão de Feliz Natal e Feliz Ano Novo"
+      >
+        <span class="envelope-aura" aria-hidden="true"></span>
+
+        <div id="envelope-tilt" class="envelope-tilt">
+          <div class="envelope-body">
+            <!-- Cartão que desliza sutilmente para fora ao abrir -->
+            <div class="envelope-peek-card" aria-hidden="true">
+              <span class="peek-script">Boas Festas</span>
+              <span class="peek-line"></span>
+            </div>
+
+            <!-- Corpo/bolso frontal do envelope -->
+            <div class="envelope-pocket" aria-hidden="true">
+              <svg viewBox="0 0 360 244" preserveAspectRatio="none">
+                <defs>
+                  <linearGradient id="pocketLeft" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#4e1326" />
+                    <stop offset="100%" stop-color="#310b17" />
+                  </linearGradient>
+                  <linearGradient id="pocketRight" x1="1" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#471122" />
+                    <stop offset="100%" stop-color="#2b0914" />
+                  </linearGradient>
+                  <linearGradient id="pocketBottom" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#5a172c" />
+                    <stop offset="100%" stop-color="#300a16" />
+                  </linearGradient>
+                </defs>
+                <!-- Dobras laterais -->
+                <polygon points="0,0 180,136 0,244" fill="url(#pocketLeft)" />
+                <polygon points="360,0 180,136 360,244" fill="url(#pocketRight)" />
+                <!-- Dobra inferior -->
+                <polygon points="0,244 180,118 360,244" fill="url(#pocketBottom)" />
+                <!-- Linhas finas douradas de acabamento -->
+                <polyline
+                  points="0,244 180,118 360,244"
+                  fill="none"
+                  stroke="rgba(244, 207, 142, 0.38)"
+                  stroke-width="1.2"
+                />
+              </svg>
+            </div>
+
+            <!-- Aba superior que abre em 3D -->
+            <div class="envelope-flap" aria-hidden="true">
+              <svg viewBox="0 0 360 152" preserveAspectRatio="none">
+                <defs>
+                  <linearGradient id="flapGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#651a31" />
+                    <stop offset="100%" stop-color="#3f0e1e" />
+                  </linearGradient>
+                </defs>
+                <path
+                  d="M0,0 L360,0 L192,138 Q180,148 168,138 Z"
+                  fill="url(#flapGrad)"
+                  stroke="rgba(244, 207, 142, 0.46)"
+                  stroke-width="1.2"
+                />
+              </svg>
+            </div>
+
+            <!-- Selo de cera rubi com coração minimalista -->
+            <div class="wax-seal" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path
+                  d="M12 20.4l-1.15-1.05C6.1 15.05 3 12.22 3 8.75 3 5.95 5.2 3.8 7.95 3.8c1.56 0 3.06.73 4.05 1.88C12.99 4.53 14.49 3.8 16.05 3.8 18.8 3.8 21 5.95 21 8.75c0 3.47-3.1 6.3-7.85 10.6L12 20.4z"
+                />
+              </svg>
+            </div>
+          </div>
+        </div>
+      </button>
+
+      <button type="button" id="envelope-hint" class="envelope-hint">
+        <span class="hint-dot" aria-hidden="true"></span>
+        <span id="envelope-hint-text">Toque no selo para abrir</span>
+      </button>
+    </section>
+
+    <!-- FASE 2: Mensagem completa de Natal e Ano Novo -->
+    <article
+      id="card-scene"
+      class="card-scene"
+      aria-hidden="true"
+      aria-live="polite"
+    >
+      <div class="holiday-card">
+        <span class="corner corner-tl" aria-hidden="true"></span>
+        <span class="corner corner-tr" aria-hidden="true"></span>
+        <span class="corner corner-bl" aria-hidden="true"></span>
+        <span class="corner corner-br" aria-hidden="true"></span>
+
+        <div class="card-content">
+          <div class="star-emblem reveal-item" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="currentColor">
+              <path
+                d="M16 1.5l2.7 10.3L29 14.5l-10.3 2.7L16 27.5l-2.7-10.3L3 14.5l10.3-2.7L16 1.5z"
+              />
+              <circle cx="25.5" cy="6.5" r="1.4" opacity="0.85" />
+              <circle cx="6.5" cy="23.5" r="1.2" opacity="0.7" />
+            </svg>
+          </div>
+
+          <p class="card-eyebrow reveal-item">
+            <span id="card-eyebrow">Boas Festas</span>
+            <span class="dot" aria-hidden="true"></span>
+            <span id="card-year">2026 — 2027</span>
+          </p>
+
+          <p id="card-recipient" class="recipient-greeting reveal-item"></p>
+
+          <h1 id="card-title" class="card-title reveal-item"></h1>
+
+          <div class="ornament-divider reveal-item" aria-hidden="true">
+            <span class="line"></span>
+            <span class="berry"></span>
+            <span class="line"></span>
+          </div>
+
+          <p id="card-message" class="card-message reveal-item"></p>
+
+          <p id="card-signature" class="card-signature reveal-item"></p>
+
+          <div class="card-actions reveal-item">
+            <button type="button" id="celebrate-btn" class="btn btn-gold">
+              <span aria-hidden="true">✦</span>
+              <span>Acender desejos</span>
+            </button>
+            <button type="button" id="close-card-btn" class="btn btn-ghost">
+              Fechar cartão
+            </button>
+          </div>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <script>
+    /* =====================================================================
+       ★ CONFIGURAÇÃO DO CARTÃO — EDITE OS TEXTOS E NOMES AQUI ★
+       =====================================================================
+       Dica: basta alterar os textos entre aspas abaixo e salvar o arquivo.
+       Você também pode personalizar via link se quiser, por exemplo:
+       index.html?para=Maria&de=João
+    */
+    const CARD_CONFIG = {
+      // Nome da pessoa querida (ex: "Para Maria,"). Deixe vazio "" se preferir não exibir.
+      destinatario: "",
+
+      // Título principal do cartão
+      titulo: "Feliz Natal e um Próspero Ano Novo!",
+
+      // Mensagem principal (use \n\n se quiser separar em mais de um parágrafo)
+      mensagem:
+        "Que esta época ilumine seus dias com paz, alegria e momentos inesquecíveis. Obrigado(a) por fazer parte da minha vida neste ano. Que o próximo ciclo seja incrível!",
+
+      // Assinatura ao final do cartão
+      assinatura: "Com carinho, [Seu Nome]",
+
+      // Detalhes opcionais do cabeçalho e do envelope
+      seloTopo: "Boas Festas",
+      ano: "2026 — 2027",
+      chamadaEnvelope: "Feito com carinho para você",
+      textoBotaoAbrir: "Toque no selo para abrir"
+    };
+
+    /* =====================================================================
+       APLICAÇÃO DOS TEXTOS (COM SUPORTE OPCIONAL A PARÂMETROS NA URL)
+       ===================================================================== */
+    function applyCardContent() {
+      const params = new URLSearchParams(window.location.search);
+      const urlRecipient = params.get("para")?.trim();
+      const urlSender = params.get("de")?.trim();
+
+      const destinatario = urlRecipient ? `Para ${urlRecipient},` : CARD_CONFIG.destinatario;
+      const assinatura = urlSender ? `Com carinho, ${urlSender}` : CARD_CONFIG.assinatura;
+
+      document.getElementById("envelope-eyebrow").textContent = CARD_CONFIG.chamadaEnvelope;
+      document.getElementById("envelope-hint-text").textContent = CARD_CONFIG.textoBotaoAbrir;
+      document.getElementById("card-eyebrow").textContent = CARD_CONFIG.seloTopo;
+      document.getElementById("card-year").textContent = CARD_CONFIG.ano;
+      document.getElementById("card-recipient").textContent = destinatario;
+      document.getElementById("card-title").textContent = CARD_CONFIG.titulo;
+      document.getElementById("card-message").textContent = CARD_CONFIG.mensagem;
+      document.getElementById("card-signature").textContent = assinatura;
+
+      if (urlRecipient) {
+        document.title = `Para ${urlRecipient} — Feliz Natal e Feliz Ano Novo`;
+      }
+    }
+
+    /* =====================================================================
+       MOTOR VISUAL EM CANVAS (60fps): NEVE + ESTRELAS + PARTÍCULAS DE TOQUE
+       ===================================================================== */
+    class AmbientMagic {
+      constructor(canvas) {
+        this.canvas = canvas;
+        this.ctx = canvas.getContext("2d", { alpha: true });
+        this.prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        this.width = 0;
+        this.height = 0;
+        this.dpr = 1;
+        this.snowflakes = [];
+        this.embers = [];
+        this.bursts = [];
+        this.time = 0;
+        this.lastFrame = performance.now();
+        this.lastTrailTime = 0;
+
+        this.resize();
+        this.seedAmbientParticles();
+        window.addEventListener("resize", () => this.resize(), { passive: true });
+        this.bindPointerSparkles();
+        this.animate = this.animate.bind(this);
+        requestAnimationFrame(this.animate);
+      }
+
+      resize() {
+        this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+        this.width = window.innerWidth;
+        this.height = window.innerHeight;
+        this.canvas.width = Math.floor(this.width * this.dpr);
+        this.canvas.height = Math.floor(this.height * this.dpr);
+        this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+      }
+
+      seedAmbientParticles() {
+        const isMobile = this.width < 640;
+        const snowCount = this.prefersReducedMotion ? 18 : isMobile ? 46 : 78;
+        const emberCount = this.prefersReducedMotion ? 10 : isMobile ? 22 : 36;
+
+        this.snowflakes = Array.from({ length: snowCount }, () => this.createSnowflake(true));
+        this.embers = Array.from({ length: emberCount }, () => this.createEmber(true));
+      }
+
+      createSnowflake(randomY = false) {
+        const depth = Math.random();
+        return {
+          x: Math.random() * this.width,
+          y: randomY ? Math.random() * this.height : -10,
+          radius: 0.9 + depth * 2.4,
+          speedY: 0.25 + depth * 0.72,
+          driftAmp: 0.25 + depth * 0.55,
+          driftFreq: 0.4 + Math.random() * 0.9,
+          phase: Math.random() * Math.PI * 2,
+          alpha: 0.2 + depth * 0.58
+        };
+      }
+
+      createEmber(randomY = false) {
+        return {
+          x: Math.random() * this.width,
+          y: randomY ? Math.random() * this.height : this.height + 12,
+          radius: 0.9 + Math.random() * 2.0,
+          speedY: -(0.12 + Math.random() * 0.28),
+          twinkleSpeed: 1.2 + Math.random() * 2.2,
+          phase: Math.random() * Math.PI * 2,
+          baseAlpha: 0.25 + Math.random() * 0.5,
+          isRose: Math.random() < 0.35
+        };
+      }
+
+      spawnBurst(originX, originY, count = 42) {
+        if (this.prefersReducedMotion) return;
+        const colors = ["#fff0da", "#f4cf8e", "#eab4be", "#d94662", "#e3aa74"];
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
+          const speed = 1.6 + Math.random() * 4.4;
+          this.bursts.push({
+            x: originX,
+            y: originY,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 0.8,
+            gravity: 0.048,
+            drag: 0.972,
+            size: 1.4 + Math.random() * 2.6,
+            life: 1,
+            decay: 0.011 + Math.random() * 0.014,
+            color: colors[Math.floor(Math.random() * colors.length)]
+          });
+        }
+      }
+
+      spawnSparkle(x, y) {
+        if (this.prefersReducedMotion) return;
+        this.bursts.push({
+          x,
+          y,
+          vx: (Math.random() - 0.5) * 0.85,
+          vy: -0.35 - Math.random() * 0.65,
+          gravity: 0.012,
+          drag: 0.98,
+          size: 1.1 + Math.random() * 1.8,
+          life: 0.9,
+          decay: 0.024 + Math.random() * 0.018,
+          color: Math.random() > 0.35 ? "#f4cf8e" : "#eab4be"
+        });
+      }
+
+      bindPointerSparkles() {
+        const handleMove = (x, y) => {
+          const now = performance.now();
+          if (now - this.lastTrailTime < 34) return;
+          this.lastTrailTime = now;
+          this.spawnSparkle(x, y);
+        };
+
+        window.addEventListener(
+          "pointermove",
+          (e) => {
+            if (e.pointerType === "mouse" || e.pressure > 0) {
+              handleMove(e.clientX, e.clientY);
+            }
+          },
+          { passive: true }
+        );
+      }
+
+      animate(now) {
+        const dt = Math.min((now - this.lastFrame) / 16.67, 2.2);
+        this.lastFrame = now;
+        this.time += 0.016 * dt;
+
+        const ctx = this.ctx;
+        ctx.clearRect(0, 0, this.width, this.height);
+
+        // 1. Neve suave em camadas
+        for (let i = 0; i < this.snowflakes.length; i++) {
+          const f = this.snowflakes[i];
+          if (!this.prefersReducedMotion) {
+            f.y += f.speedY * dt;
+            f.x += Math.sin(this.time * f.driftFreq + f.phase) * f.driftAmp * dt;
+            if (f.y > this.height + 10) {
+              this.snowflakes[i] = this.createSnowflake(false);
+              continue;
+            }
+            if (f.x < -10) f.x = this.width + 10;
+            if (f.x > this.width + 10) f.x = -10;
+          }
+
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.radius, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 245, 242, ${f.alpha})`;
+          ctx.fill();
+        }
+
+        // 2. Partículas quentes em ouro champanhe e rosé cintilando suavemente
+        for (let i = 0; i < this.embers.length; i++) {
+          const e = this.embers[i];
+          if (!this.prefersReducedMotion) {
+            e.y += e.speedY * dt;
+            e.x += Math.cos(this.time * 0.6 + e.phase) * 0.18 * dt;
+            if (e.y < -12) {
+              this.embers[i] = this.createEmber(false);
+              continue;
+            }
+          }
+
+          const twinkle = 0.55 + 0.45 * Math.sin(this.time * e.twinkleSpeed + e.phase);
+          const alpha = e.baseAlpha * twinkle;
+
+          ctx.beginPath();
+          ctx.arc(e.x, e.y, e.radius * 2.5, 0, Math.PI * 2);
+          ctx.fillStyle = e.isRose
+            ? `rgba(234, 180, 190, ${alpha * 0.24})`
+            : `rgba(244, 207, 142, ${alpha * 0.22})`;
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.arc(e.x, e.y, e.radius, 0, Math.PI * 2);
+          ctx.fillStyle = e.isRose
+            ? `rgba(255, 224, 229, ${alpha})`
+            : `rgba(255, 240, 218, ${alpha})`;
+          ctx.fill();
+        }
+
+        // 3. Centelhas de celebração e trilha de toque
+        for (let i = this.bursts.length - 1; i >= 0; i--) {
+          const p = this.bursts[i];
+          p.vx *= Math.pow(p.drag, dt);
+          p.vy = p.vy * Math.pow(p.drag, dt) + p.gravity * dt;
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.life -= p.decay * dt;
+
+          if (p.life <= 0) {
+            this.bursts.splice(i, 1);
+            continue;
+          }
+
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.life);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        requestAnimationFrame(this.animate);
+      }
+    }
+
+    /* =====================================================================
+       CAIXA DE MÚSICA NATALINA SUAVE (WEB AUDIO API — ZERO DEPENDÊNCIAS)
+       ===================================================================== */
+    class HolidayMusicBox {
+      constructor() {
+        this.ctx = null;
+        this.masterGain = null;
+        this.isPlaying = false;
+        this.timer = null;
+        this.step = 0;
+
+        // Melodia suave de caixinha de música (inspirada em harmonia natalina serena)
+        // Frequências em Hz (Sol maior / Dó maior) com pausas respiradas
+        this.sequence = [
+          { note: 392.0, bass: 196.0, dur: 0.72 }, // G4
+          { note: 440.0, bass: null, dur: 0.36 },  // A4
+          { note: 392.0, bass: null, dur: 0.54 },  // G4
+          { note: 329.63, bass: 130.81, dur: 1.05 }, // E4
+          { note: 392.0, bass: 196.0, dur: 0.72 }, // G4
+          { note: 440.0, bass: null, dur: 0.36 },  // A4
+          { note: 392.0, bass: null, dur: 0.54 },  // G4
+          { note: 329.63, bass: 130.81, dur: 1.05 }, // E4
+          { note: 587.33, bass: 146.83, dur: 0.88 }, // D5
+          { note: 587.33, bass: null, dur: 0.5 },    // D5
+          { note: 493.88, bass: 196.0, dur: 1.1 },   // B4
+          { note: 523.25, bass: 130.81, dur: 0.88 }, // C5
+          { note: 523.25, bass: null, dur: 0.5 },    // C5
+          { note: 392.0, bass: 196.0, dur: 1.18 },   // G4
+          { note: 440.0, bass: 174.61, dur: 0.85 },  // A4
+          { note: 440.0, bass: null, dur: 0.45 },    // A4
+          { note: 523.25, bass: null, dur: 0.72 },   // C5
+          { note: 493.88, bass: null, dur: 0.38 },   // B4
+          { note: 440.0, bass: null, dur: 0.55 },    // A4
+          { note: 392.0, bass: 196.0, dur: 0.72 },   // G4
+          { note: 440.0, bass: null, dur: 0.38 },    // A4
+          { note: 392.0, bass: null, dur: 0.56 },    // G4
+          { note: 329.63, bass: 130.81, dur: 1.35 }  // E4
+        ];
+      }
+
+      ensureContext() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return false;
+          this.ctx = new AudioCtx();
+          this.masterGain = this.ctx.createGain();
+          this.masterGain.gain.value = 0.22;
+          this.masterGain.connect(this.ctx.destination);
+        }
+        if (this.ctx.state === "suspended") {
+          this.ctx.resume();
+        }
+        return true;
+      }
+
+      playBellNote(freq, volume = 0.34, decay = 2.2) {
+        if (!this.ctx || !this.masterGain) return;
+        const now = this.ctx.currentTime;
+
+        const osc1 = this.ctx.createOscillator();
+        const osc2 = this.ctx.createOscillator();
+        const filter = this.ctx.createBiquadFilter();
+        const gain = this.ctx.createGain();
+
+        osc1.type = "sine";
+        osc1.frequency.setValueAtTime(freq, now);
+
+        // Harmônico cristalino suave de celesta
+        osc2.type = "triangle";
+        osc2.frequency.setValueAtTime(freq * 2, now);
+
+        const osc2Gain = this.ctx.createGain();
+        osc2Gain.gain.value = 0.14;
+
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(2400, now);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(volume, now + 0.025);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + decay);
+
+        osc1.connect(filter);
+        osc2.connect(osc2Gain);
+        osc2Gain.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.masterGain);
+
+        osc1.start(now);
+        osc2.start(now);
+        osc1.stop(now + decay + 0.05);
+        osc2.stop(now + decay + 0.05);
+      }
+
+      playRevealChime() {
+        if (!this.isPlaying || !this.ensureContext()) return;
+        const chord = [523.25, 659.25, 783.99, 1046.5];
+        chord.forEach((freq, idx) => {
+          setTimeout(() => {
+            if (this.isPlaying) this.playBellNote(freq, 0.22, 2.0);
+          }, idx * 95);
+        });
+      }
+
+      scheduleNext() {
+        if (!this.isPlaying) return;
+        const item = this.sequence[this.step % this.sequence.length];
+        this.step += 1;
+
+        this.playBellNote(item.note, 0.32, 2.3);
+        if (item.bass) {
+          this.playBellNote(item.bass, 0.16, 2.8);
+        }
+
+        this.timer = setTimeout(() => this.scheduleNext(), item.dur * 1000);
+      }
+
+      toggle() {
+        if (this.isPlaying) {
+          this.stop();
+          return false;
+        }
+        if (!this.ensureContext()) return false;
+        this.isPlaying = true;
+        this.scheduleNext();
+        return true;
+      }
+
+      stop() {
+        this.isPlaying = false;
+        if (this.timer) {
+          clearTimeout(this.timer);
+          this.timer = null;
+        }
+      }
+    }
+
+    /* =====================================================================
+       INTERAÇÕES PRINCIPAIS: ENVELOPE 3D, ABERTURA E REPLAY
+       ===================================================================== */
+    document.addEventListener("DOMContentLoaded", () => {
+      applyCardContent();
+
+      const canvas = document.getElementById("ambient-canvas");
+      const magic = new AmbientMagic(canvas);
+      const musicBox = new HolidayMusicBox();
+
+      const envelopeScene = document.getElementById("envelope-scene");
+      const envelopeTrigger = document.getElementById("envelope-trigger");
+      const envelopeHint = document.getElementById("envelope-hint");
+      const envelopeTilt = document.getElementById("envelope-tilt");
+      const cardScene = document.getElementById("card-scene");
+      const celebrateBtn = document.getElementById("celebrate-btn");
+      const closeCardBtn = document.getElementById("close-card-btn");
+      const audioToggle = document.getElementById("audio-toggle");
+      const audioLabel = document.getElementById("audio-label");
+
+      let isOpening = false;
+
+      // Inclinação 3D sutil do envelope ao mover o mouse (desktop)
+      const supportsHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+      const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      if (supportsHover && !prefersReducedMotion) {
+        envelopeTrigger.addEventListener("pointermove", (e) => {
+          if (isOpening) return;
+          const rect = envelopeTrigger.getBoundingClientRect();
+          const relX = (e.clientX - rect.left) / rect.width - 0.5;
+          const relY = (e.clientY - rect.top) / rect.height - 0.5;
+          envelopeTilt.style.transform = `rotateY(${relX * 14}deg) rotateX(${-relY * 12}deg)`;
+        });
+
+        envelopeTrigger.addEventListener("pointerleave", () => {
+          envelopeTilt.style.transform = "rotateY(0deg) rotateX(0deg)";
+        });
+      }
+
+      function openCard() {
+        if (isOpening) return;
+        isOpening = true;
+        envelopeTilt.style.transform = "rotateY(0deg) rotateX(0deg)";
+
+        // Explosão suave de partículas douradas a partir do selo de cera
+        const rect = envelopeTrigger.getBoundingClientRect();
+        magic.spawnBurst(rect.left + rect.width / 2, rect.top + rect.height * 0.56, 48);
+        musicBox.playRevealChime();
+
+        // 1. Abre a aba e eleva o cartão interno
+        envelopeScene.classList.add("is-opening");
+
+        // 2. Transição fluida para o cartão completo
+        setTimeout(() => {
+          envelopeScene.classList.add("is-hidden");
+          cardScene.classList.add("is-visible");
+          cardScene.setAttribute("aria-hidden", "false");
+          envelopeScene.setAttribute("aria-hidden", "true");
+        }, 760);
+      }
+
+      function closeCard() {
+        cardScene.classList.remove("is-visible");
+        cardScene.setAttribute("aria-hidden", "true");
+
+        setTimeout(() => {
+          envelopeScene.classList.remove("is-hidden", "is-opening");
+          envelopeScene.setAttribute("aria-hidden", "false");
+          isOpening = false;
+        }, 420);
+      }
+
+      envelopeTrigger.addEventListener("click", openCard);
+      envelopeHint.addEventListener("click", openCard);
+      closeCardBtn.addEventListener("click", closeCard);
+
+      celebrateBtn.addEventListener("click", (e) => {
+        const rect = celebrateBtn.getBoundingClientRect();
+        magic.spawnBurst(rect.left + rect.width / 2, rect.top, 46);
+        magic.spawnBurst(window.innerWidth * 0.5, window.innerHeight * 0.34, 34);
+        musicBox.playRevealChime();
+      });
+
+      audioToggle.addEventListener("click", () => {
+        const playing = musicBox.toggle();
+        audioToggle.setAttribute("aria-pressed", String(playing));
+        audioLabel.textContent = playing ? "Som ativo" : "Música";
+      });
+    });
+  </script>
+</body>
+</html>
